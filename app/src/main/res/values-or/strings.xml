@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">ନିଜ ନୋଟ୍</string>
+    <string name="new_topic">ନୂତନ ବିଷୟ</string>
+    <string name="save">ସଂରକ୍ଷଣ କରନ୍ତୁ</string>
+    <string name="cancel">ବାତିଲ୍ କରନ୍ତୁ</string>
+    <string name="search">ଖୋଜନ୍ତୁ</string>
+    <string name="settings">ସେଟିଂସ</string>
+    <string name="language">ଭାଷା</string>
+    <string name="reminders">ରିମାଇଣ୍ଡର</string>
+    <string name="pinned">ପିନ ହୋଇଥିବା</string>
+    <string name="quick_note">ତୁରନ୍ତ ନୋଟ୍</string>
+    <string name="create_topic">ବିଷୟ ସୃଷ୍ଟି କରନ୍ତୁ</string>
+    <string name="edit_topic">ୱାର୍କସ୍ପେସ୍ ସେଟିଂସ</string>
+    <string name="add_photo">ଫଟো ଯୋଡନ୍ତୁ</string>
+    <string name="gallery">ଗ୍ୟାଲେରୀ</string>
+    <string name="camera">କ୍ୟାମେରା</string>
+    <string name="remove_photo">ଫଟো ହଟାନ୍ତୁ</string>
+    <string name="type_message">ଅնੁଭୂତି ଲେଖନ୍ତು...</string>
+    <string name="send">ਪଠାନ୍ତୁ</string>
+    <string name="voice_note">ଭଏସ ନୋଟ୍</string>
+    <string name="widgets">ୱିଜେଟ୍ ପରିଚାଳନା କରନ୍ତୁ</string>
+    <string name="backup">ବ୍ୟାକଅପ୍</string>
+    <string name="import_backup">JSON ବ୍ୟାକଅପ୍ ଆମଦାନୀ କରନ୍ତു</string>
+    <string name="export_backup">JSON ବ୍ୟାକଅପ୍ ରପ୍ତାନି କରନ୍ତୁ</string>
+    <string name="notifications">ବିଜ୍ଞପ୍ତି</string>
+    <string name="private_topic">ବ୍ୟକ୍ତିଗତ ବିଷୟ</string>
+    <string name="no_notes_yet">କୌଣସି ନୋଟ୍ ନାହିଁ</string>
+    <string name="no_results">କୌଣସି ଫଳାଫଳ ମିଳିଲା ନାହିଁ</string>
+    <string name="system_default">ସିଷ୍ਟମ ଡିଫଲ୍ଟ</string>
+</resources>

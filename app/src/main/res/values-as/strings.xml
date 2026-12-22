@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">নিজে লিখা টোকা</string>
+    <string name="new_topic">নতুন বিষয়</string>
+    <string name="save">সংৰক্ষণ কৰক</string>
+    <string name="cancel">বাতিল কৰক</string>
+    <string name="search">সন্ধান কৰক</string>
+    <string name="settings">ছেটিংছ</string>
+    <string name="language">भाषा</string>
+    <string name="reminders">ৰিমাণ্ডাৰসমূহ</string>
+    <string name="pinned">পিন কৰা টোকা</string>
+    <string name="quick_note">ক্ষিপ্ৰ টোকা</string>
+    <string name="create_topic">নতুন বিষয় সৃষ্টি কৰক</string>
+    <string name="edit_topic">কৰ্মক্ষেত্ৰ ছেটিংছ</string>
+    <string name="add_photo">ফটো যোগ কৰক</string>
+    <string name="gallery">গেলেৰী</string>
+    <string name="camera">কেমেৰা</string>
+    <string name="remove_photo">ফটো আঁতৰাওক</string>
+    <string name="type_message">অনুভৱ লিখক...</string>
+    <string name="send">প্ৰেৰণ কৰক</string>
+    <string name="voice_note">ভইচ নোট</string>
+    <string name="widgets">উইজেট পৰিচালনা কৰক</string>
+    <string name="backup">বেকআপ</string>
+    <string name="import_backup">JSON বেকআপ ইম্পৰ্ট কৰক</string>
+    <string name="export_backup">JSON বেকআপ এক্সপোৰ্ট কৰক</string>
+    <string name="notifications">জাননীসমূহ</string>
+    <string name="private_topic">ব্যক্তিগত বিষয়</string>
+    <string name="no_notes_yet">এতিয়ালৈকে কোনো টোকা নাই</string>
+    <string name="no_results">কোনো ফলাফল পোৱা নগ’ল</string>
+    <string name="system_default">ছিষ্টেম ডিফল্ট</string>
+</resources>

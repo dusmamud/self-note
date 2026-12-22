@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">セルフノート</string>
+    <string name="new_topic">新規トピック</string>
+    <string name="save">保存</string>
+    <string name="cancel">キャンセル</string>
+    <string name="search">検索</string>
+    <string name="settings">設定</string>
+    <string name="language">言語</string>
+    <string name="reminders">リマインダー</string>
+    <string name="pinned">固定済み</string>
+    <string name="quick_note">クイックノート</string>
+    <string name="create_topic">トピックを作成</string>
+    <string name="edit_topic">ワークスペース設定</string>
+    <string name="add_photo">写真を追加</string>
+    <string name="gallery">ギャラリー</string>
+    <string name="camera">カメラ</string>
+    <string name="remove_photo">写真を削除</string>
+    <string name="type_message">リフレクションを入力...</string>
+    <string name="send">送信</string>
+    <string name="voice_note">音声メモ</string>
+    <string name="widgets">ウィジット管理</string>
+    <string name="backup">バックアップ</string>
+    <string name="import_backup">JSONバックアップをインポート</string>
+    <string name="export_backup">JSONバックアップをエクスポート</string>
+    <string name="notifications">通知</string>
+    <string name="private_topic">プライベートトピック</string>
+    <string name="no_notes_yet">ノートがまだありません</string>
+    <string name="no_results">結果がありません</string>
+    <string name="system_default">システムデフォルト</string>
+</resources>

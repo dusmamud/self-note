@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">ಸ್ವಯಂ ಟಿಪ್ಪಣಿಗಳು</string>
+    <string name="new_topic">ಹೊಸ ವಿಷಯ</string>
+    <string name="save">ಉಳಿಸಿ</string>
+    <string name="cancel">ರದ್ದುಮಾಡಿ</string>
+    <string name="search">ಹುಡುಕಿ</string>
+    <string name="settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
+    <string name="language">ಭಾಷೆ</string>
+    <string name="reminders">ಜ್ಞಾಪನೆಗಳು</string>
+    <string name="pinned">ಪಿನ್ ಮಾಡಲಾಗಿದೆ</string>
+    <string name="quick_note">ತ್ವರಿತ ಟಿಪ್ಪಣಿ</string>
+    <string name="create_topic">ವಿಷಯವನ್ನು ರಚಿಸಿ</string>
+    <string name="edit_topic">ವರ್ಕ್‌ಸ್ಪೇಸ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
+    <string name="add_photo">ಫೋಟೋ ಸೇರಿಸಿ</string>
+    <string name="gallery">ಗ್ಯಾಲರಿ</string>
+    <string name="camera">ಕ್ಯಾಮೆರಾ</string>
+    <string name="remove_photo">ಫೋಟೋ ತೆಗೆದುಹಾಕಿ</string>
+    <string name="type_message">ವಿಚಾರವನ್ನು ಬರೆಯಿ...</string>
+    <string name="send">ಕಳುಹಿಸಿ</string>
+    <string name="voice_note">ಧ್ವನಿ ಟಿಪ್ಪಣಿ</string>
+    <string name="widgets">ವಿಡ್ಗೆಟ್ಸ್ ನಿರ್ವಹಿಸಿ</string>
+    <string name="backup">ಬ್ಯಾಕಪ್</string>
+    <string name="import_backup">JSON ಬ್ಯಾಕಪ್ ಆಮದು ಮಾಡಿ</string>
+    <string name="export_backup">JSON ಬ್ಯಾಕಪ್ ರಫ್ತು ಮಾಡಿ</string>
+    <string name="notifications">ಅಧಿಸೂಚನೆಗಳು</string>
+    <string name="private_topic">ಖಾಸಗಿ ವಿಷಯ</string>
+    <string name="no_notes_yet">ಇನ್ನೂ ಯಾವುದೇ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ</string>
+    <string name="no_results">ಯಾವುದೇ ಫಲಿತಾಂಶಗಳಿಲ್ಲ</string>
+    <string name="system_default">ಸಿಸ್ಟಮ್ ಡಿಫಾಲ್ಟ್</string>
+</resources>

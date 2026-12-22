@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">ذاتی نوٹس</string>
+    <string name="new_topic">نیا عنوان</string>
+    <string name="save">محفوظ کریں</string>
+    <string name="cancel">منسوخ کریں</string>
+    <string name="search">تلاش کریں</string>
+    <string name="settings">ترتیبات</string>
+    <string name="language">زبان</string>
+    <string name="reminders">یاد دہانیاں</string>
+    <string name="pinned">پن کردہ</string>
+    <string name="quick_note">فوری نوٹ</string>
+    <string name="create_topic">عنوان بنائیں</string>
+    <string name="edit_topic">ورک اسپیس کی ترتیبات</string>
+    <string name="add_photo">تصویر شامل کریں</string>
+    <string name="gallery">گیلری</string>
+    <string name="camera">کیمرہ</string>
+    <string name="remove_photo">تصویر ہٹائیں</string>
+    <string name="type_message">اپنے خیالات لکھیں...</string>
+    <string name="send">بھیجیں</string>
+    <string name="voice_note">صوتی نوٹ</string>
+    <string name="widgets">وجیٹس کا انتظام کریں</string>
+    <string name="backup">بک اپ</string>
+    <string name="import_backup">JSON بیک اپ درآمد کریں</string>
+    <string name="export_backup">JSON بیک اپ برآمد کریں</string>
+    <string name="notifications">اطلاعات</string>
+    <string name="private_topic">نجی عنوان</string>
+    <string name="no_notes_yet">ابھی تک کوئی نوٹ نہیں ہے</string>
+    <string name="no_results">کوئی نتیجہ نہیں ملا</string>
+    <string name="system_default">سسٹم ڈیفالٹ</string>
+</resources>

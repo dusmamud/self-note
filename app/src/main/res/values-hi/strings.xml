@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">सेल्फ नोट्स</string>
+    <string name="home_title">सेल्फ नोट्स</string>
+    <string name="new_topic">नया विषय</string>
+    <string name="save">सहेजें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="search">खोजें</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="language">भाषा</string>
+    <string name="reminders">अनुस्मारक</string>
+    <string name="pinned">पिन किया गया</string>
+    <string name="quick_note">त्वरित नोट</string>
+    <string name="create_topic">विषय बनाएँ</string>
+    <string name="edit_topic">कार्यक्षेत्र सेटिंग्स</string>
+    <string name="add_photo">फोटो जोड़ें</string>
+    <string name="gallery">गैलरी</string>
+    <string name="camera">कैमरा</string>
+    <string name="remove_photo">फोटो हटाएं</string>
+    <string name="type_message">विचार लिखें...</string>
+    <string name="send">भेजें</string>
+    <string name="voice_note">आवाज नोट</string>
+    <string name="widgets">विजेट प्रबंधित करें</string>
+    <string name="backup">बैकअप</string>
+    <string name="import_backup">JSON बैकअप आयात करें</string>
+    <string name="export_backup">JSON बैकअप निर्यात करें</string>
+    <string name="notifications">सूचनाएं</string>
+    <string name="private_topic">निजी विषय</string>
+    <string name="no_notes_yet">अभी तक कोई नोट नहीं है</string>
+    <string name="no_results">कोई परिणाम नहीं</string>
+    <string name="system_default">सिस्टम डिफ़ॉल्ट</string>
+</resources>

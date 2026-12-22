@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">ਸਵੈ-ਨੋਟ</string>
+    <string name="new_topic">ਨਵਾਂ ਵਿਸ਼ਾ</string>
+    <string name="save">ਸੁਰੱਖਿਅਤ ਕਰੋ</string>
+    <string name="cancel">ਰੱਦ ਕਰੋ</string>
+    <string name="search">ਖੋਜੋ</string>
+    <string name="settings">ਸੈਟਿੰਗਾਂ</string>
+    <string name="language">ਭਾਸ਼ਾ</string>
+    <string name="reminders">ਰਿਮਾਈਂਡਰ</string>
+    <string name="pinned">ਪਿੰਨ ਕੀਤੇ</string>
+    <string name="quick_note">ਤੁਰੰਤ ਨੋਟ</string>
+    <string name="create_topic">ਵਿਸ਼ਾ ਬਣਾਓ</string>
+    <string name="edit_topic">ਵਰਕਸਪੇਸ ਸੈਟਿੰਗਾਂ</string>
+    <string name="add_photo">ਫੋਟੋ ਸ਼ਾਮਲ ਕਰੋ</string>
+    <string name="gallery">ਗੈਲਰੀ</string>
+    <string name="camera">ਕੈਮਰਾ</string>
+    <string name="remove_photo">ਫੋਟੋ ਹਟਾਓ</string>
+    <string name="type_message">ਵਿਚਾਰ ਲਿਖੋ...</string>
+    <string name="send">ਭੇਜੋ</string>
+    <string name="voice_note">ਵੌਇસ ਨੋਟ</string>
+    <string name="widgets">ਵਿਜੇਟਸ ਪ੍ਰਬੰਧਿਤ ਕਰੋ</string>
+    <string name="backup">ਬੈਕਅੱਪ</string>
+    <string name="import_backup">JSON ਬੈਕਅੱਪ ਆਯਾਤ ਕਰੋ</string>
+    <string name="export_backup">JSON ਬੈਕਅੱਪ ਨਿਰਯਾਤ ਕਰੋ</string>
+    <string name="notifications">ਨੋਟੀਫਿਕੇਸ਼ਨ</string>
+    <string name="private_topic">ਨਿੱਜੀ ਵਿਸ਼ਾ</string>
+    <string name="no_notes_yet">ਅਜੇ ਤੱਕ ਕੋਈ ਨੋਟ ਨਹੀਂ ਹੈ</string>
+    <string name="no_results">ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ</string>
+    <string name="system_default">ਸਿਸਟਮ ਡਿਫਾਲਟ</string>
+</resources>

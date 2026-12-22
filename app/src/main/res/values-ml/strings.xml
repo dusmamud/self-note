@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">സ്വന്തം കുറിപ്പുകൾ</string>
+    <string name="new_topic">പുതിയ വിഷയം</string>
+    <string name="save">സംരക്ഷിക്കുക</string>
+    <string name="cancel">റദ്ദാക്കുക</string>
+    <string name="search">തിരയുക</string>
+    <string name="settings">ക്രമീകരണങ്ങൾ</string>
+    <string name="language">ഭാഷ</string>
+    <string name="reminders">ഓർമ്മപ്പെടുത്തലുകൾ</string>
+    <string name="pinned">പിൻ ചെയ്തവ</string>
+    <string name="quick_note">പെട്ടെന്നുള്ള കുറിപ്പ്</string>
+    <string name="create_topic">വിഷയം നിർമ്മിക്കുക</string>
+    <string name="edit_topic">വർക്ക്‌സ്‌പേസ് ക്രമീകരണങ്ങൾ</string>
+    <string name="add_photo">ഫോട്ടോ ചേർക്കുക</string>
+    <string name="gallery">ഗാലറി</string>
+    <string name="camera">ക്യാമറ</string>
+    <string name="remove_photo">ഫോട്ടോ നീക്കം ചെയ്യുക</string>
+    <string name="type_message">ചിന്തകൾ എഴുതുക...</string>
+    <string name="send">അയക്കുക</string>
+    <string name="voice_note">വോയ്‌സ് നോട്ട്</string>
+    <string name="widgets">വിഡ്ജറ്റുകൾ കൈകാര്യം ചെയ്യുക</string>
+    <string name="backup">ബാക്കപ്പ്</string>
+    <string name="import_backup">JSON ബാക്കപ്പ് ഇമ്പോർട്ട് ചെയ്യുക</string>
+    <string name="export_backup">JSON ബാക്കപ്പ് എക്‌സ്‌പോർട്ട് ചെയ്യുക</string>
+    <string name="notifications">അറിയിപ്പുകൾ</string>
+    <string name="private_topic">സ്വകാര്യ വിഷയം</string>
+    <string name="no_notes_yet">കുറിപ്പുകൾ ഒന്നും തന്നെയില്ല</string>
+    <string name="no_results">ഫലങ്ങൾ ഒന്നും ലഭിച്ചില്ല</string>
+    <string name="system_default">സിസ്റ്റം ഡിഫോൾട്ട്</string>
+</resources>

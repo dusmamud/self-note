@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">స్వీయ గమనికలు</string>
+    <string name="new_topic">కొత్త అంశం</string>
+    <string name="save">సేవ్ చేయి</string>
+    <string name="cancel">రద్దు చేయి</string>
+    <string name="search">వెతుకు</string>
+    <string name="settings">సెట్టింగ్స్</string>
+    <string name="language">భాష</string>
+    <string name="reminders">రిమైండర్‌లు</string>
+    <string name="pinned">పిన్ చేసినవి</string>
+    <string name="quick_note">త్వరిత గమనిక</string>
+    <string name="create_topic">అంశాన్ని సృష్టించు</string>
+    <string name="edit_topic">వర్క్‌స్పేస్ సెట్టింగ్స్</string>
+    <string name="add_photo">ఫోటోను జోడించు</string>
+    <string name="gallery">గ్యాలరీ</string>
+    <string name="camera">కెమెరా</string>
+    <string name="remove_photo">ఫోటోను తీసివేయి</string>
+    <string name="type_message">ఆలోచనను నమోదు చేయి...</string>
+    <string name="send">పంపించు</string>
+    <string name="voice_note">వాయిస్ నోట్</string>
+    <string name="widgets">విడ్జెట్లను నిర్వహించండి</string>
+    <string name="backup">బ్యాకప్</string>
+    <string name="import_backup">JSON బ్యాకప్‌ను దిగుమতি చేయి</string>
+    <string name="export_backup">JSON బ్యాకప్‌ను ఎగుమతి చేయి</string>
+    <string name="notifications">నోటిఫికేషన్‌లు</string>
+    <string name="private_topic">వ్యక్తిగత అంశం</string>
+    <string name="no_notes_yet">ఇంకా గమనికలు లేవు</string>
+    <string name="no_results">ఫలితాలు లేవు</string>
+    <string name="system_default">సిస్టమ్ డిఫాల్ట్</string>
+</resources>

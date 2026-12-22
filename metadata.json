@@ -1,0 +1,6 @@
+{
+  "name": "Self Notes",
+  "description": "A private, chat-style self-notes and self-threading app to message yourself, thread ideas, and set reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

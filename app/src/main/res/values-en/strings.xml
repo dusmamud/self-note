@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Self Notes</string>
+    <string name="home_title">Self Notes</string>
+    <string name="new_topic">New Topic</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="search">Search</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="reminders">Reminders</string>
+    <string name="pinned">Pinned</string>
+    <string name="quick_note">Quick Note</string>
+    <string name="create_topic">Create Topic</string>
+    <string name="edit_topic">Workspace Settings</string>
+    <string name="add_photo">Add Photo</string>
+    <string name="gallery">Gallery</string>
+    <string name="camera">Camera</string>
+    <string name="remove_photo">Remove Photo</string>
+    <string name="type_message">Type reflection...</string>
+    <string name="send">Send</string>
+    <string name="voice_note">Voice Note</string>
+    <string name="widgets">Manage Widgets</string>
+    <string name="backup">Backup</string>
+    <string name="import_backup">Import JSON Backup</string>
+    <string name="export_backup">Export JSON Backup</string>
+    <string name="notifications">Notifications</string>
+    <string name="private_topic">Private Topic</string>
+    <string name="no_notes_yet">No notes yet</string>
+    <string name="no_results">No results</string>
+    <string name="system_default">System Default</string>
+</resources>
