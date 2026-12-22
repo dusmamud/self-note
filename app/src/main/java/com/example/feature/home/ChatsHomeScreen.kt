@@ -75,7 +75,7 @@ fun ChatsHomeScreen(
 
     // Backup Managers
     val backupExportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
+        contract = ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
         if (uri != null) {
             coroutineScope.launch {
@@ -190,7 +190,7 @@ fun ChatsHomeScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(id = R.string.export_backup), fontSize = 14.sp) },
                                     onClick = {
-                                        backupExportLauncher.launch("selfnotes_backup_${System.currentTimeMillis()}.json")
+                                        backupExportLauncher.launch("selfnotes_backup_${System.currentTimeMillis()}.zip")
                                         menuExpanded = false
                                     },
                                     leadingIcon = { Icon(Icons.Rounded.Backup, null, modifier = Modifier.size(18.dp)) }
@@ -198,7 +198,7 @@ fun ChatsHomeScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(id = R.string.import_backup), fontSize = 14.sp) },
                                     onClick = {
-                                        backupImportLauncher.launch(arrayOf("application/json"))
+                                        backupImportLauncher.launch(arrayOf("application/zip", "application/json"))
                                         menuExpanded = false
                                     },
                                     leadingIcon = { Icon(Icons.Rounded.Restore, null, modifier = Modifier.size(18.dp)) }

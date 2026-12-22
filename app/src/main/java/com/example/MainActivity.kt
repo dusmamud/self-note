@@ -1,6 +1,11 @@
 package com.example
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -37,7 +42,29 @@ import androidx.navigation.navArgument
 import androidx.navigation.NavType
 
 class MainActivity : AppCompatActivity() {
+
+    // Route from a reminder notification or the home-screen widget.
+    private var pendingRoute by mutableStateOf<String?>(null)
+
+    private fun routeFromIntent(intent: Intent?): String? {
+        if (intent == null) return null
+        val chatId = intent.getStringExtra("chatId")
+        return when {
+            intent.getBooleanExtra("open_quick_capture", false) ->
+                if (chatId != null) "quick_capture?topicId=$chatId" else "quick_capture"
+            chatId != null -> "chat/$chatId"
+            else -> null
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingRoute = routeFromIntent(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        pendingRoute = routeFromIntent(intent)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -76,6 +103,18 @@ class MainActivity : AppCompatActivity() {
                 dynamicColor = dynamicColor
             ) {
                 val navController = rememberNavController()
+
+                LaunchedEffect(pendingRoute) {
+                    val route = pendingRoute ?: return@LaunchedEffect
+                    pendingRoute = null
+                    val onSplash = navController.currentDestination?.route == "splash"
+                    navController.navigate(route) {
+                        if (onSplash) {
+                            popUpTo("splash") { inclusive = true }
+                        }
+                        launchSingleTop = true
+                    }
+                }
 
                 val chatsViewModel: ChatsViewModel = viewModel(
                     factory = ChatsViewModelFactory(chatRepository, messageRepository, preferencesManager)
@@ -201,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                                 }
                             },
                             onLaunchCrop = { imageUri ->
-                                navController.navigate("crop_photo?uri=$imageUri")
+                                navController.navigate("crop_photo?uri=" + Uri.encode(imageUri))
                             },
                             croppedImagePath = croppedImagePath
                         )

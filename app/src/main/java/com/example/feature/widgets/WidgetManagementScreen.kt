@@ -22,6 +22,7 @@ import com.example.core.design.Dimens
 import com.example.core.design.Shapes
 import com.example.data.ChatEntity
 import com.example.ui.screens.chatlist.ChatsViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,18 +33,20 @@ fun WidgetManagementScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val chats by chatsViewModel.allChats.collectAsState()
 
-    // Configuration preferences simulation states
-    var defaultTopicId by remember { mutableStateOf("") }
-    var widgetThemeMode by remember { mutableStateOf("Adaptive") }
-    var showBadgeCount by remember { mutableStateOf(true) }
+    // Settings PreferencesManager (DataStore) se aati hain aur wahi save hoti hain.
+    val preferencesManager = chatsViewModel.preferencesManager
+    val defaultTopicId by preferencesManager.widgetDefaultTopicIdFlow.collectAsState(initial = "")
+    val widgetThemeMode by preferencesManager.widgetThemeModeFlow.collectAsState(initial = "Adaptive")
+    val showBadgeCount by preferencesManager.widgetShowBadgeFlow.collectAsState(initial = true)
+    val placedWidgets = remember { SelfNotesWidgetProvider.placedWidgetCount(context) }
 
-    LaunchedEffect(chats) {
-        if (chats.isNotEmpty() && defaultTopicId.isEmpty()) {
-            defaultTopicId = chats.first().id
-        }
-    }
+    // Jo topic widget par asal me dikhega (default na ho to pehla showInWidget).
+    val effectiveTopic = chats.firstOrNull { it.id == defaultTopicId }
+        ?: chats.firstOrNull { it.showInWidget }
+        ?: chats.firstOrNull()
 
     Scaffold(
         topBar = {
@@ -100,7 +103,13 @@ fun WidgetManagementScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
             ) {
                 Column(modifier = Modifier.padding(Dimens.SpaceLarge)) {
-                    // Widget Mockup Preview Area
+                    Text(
+                        text = "Preview",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(bottom = Dimens.SpaceSmall)
+                    )
                     WidgetPreviewQuickCap()
 
                     Spacer(modifier = Modifier.height(Dimens.SpaceMedium))
@@ -111,7 +120,7 @@ fun WidgetManagementScreen(
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "Draft thoughts, pin tasks, or record critical vocal clips instantly without opening the app.",
+                        text = "Shows your default topic and its latest notes on the home screen. Tap it to open quick capture. Private topics never show note text on the widget.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         modifier = Modifier.padding(top = 2.dp, bottom = Dimens.SpaceMedium)
@@ -129,13 +138,13 @@ fun WidgetManagementScreen(
                         )
 
                         Button(
-                            onClick = { onNavigateToQuickCapture(null) },
+                            onClick = { onNavigateToQuickCapture(effectiveTopic?.id) },
                             shape = Shapes.ButtonRefined,
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Icon(Icons.Default.OpenInNew, null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Launch Preview", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Open Quick Capture", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -151,18 +160,24 @@ fun WidgetManagementScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
             ) {
                 Column(modifier = Modifier.padding(Dimens.SpaceLarge)) {
-                    // Widget Shortcut Mockup Preview
-                    WidgetPreviewShortcut(chats.firstOrNull())
+                    Text(
+                        text = "Preview",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(bottom = Dimens.SpaceSmall)
+                    )
+                    WidgetPreviewShortcut(effectiveTopic)
 
                     Spacer(modifier = Modifier.height(Dimens.SpaceMedium))
 
                     Text(
-                        text = "Topic Shortcut Widget",
+                        text = "Widget Topic",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "Launch directly into specific private workspaces or dialogue threads from your home screen.",
+                        text = "Choose which topic the widget shows and how its notes are displayed.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         modifier = Modifier.padding(top = 2.dp, bottom = Dimens.SpaceMedium)
@@ -175,16 +190,17 @@ fun WidgetManagementScreen(
                     ) {
                         SuggestionChip(
                             onClick = {},
-                            label = { Text("Size: 1x1", fontSize = 11.sp) },
-                            icon = { Icon(Icons.Default.SquareFoot, null, modifier = Modifier.size(12.dp)) }
+                            label = { Text(effectiveTopic?.title ?: "No topic", fontSize = 11.sp) },
+                            icon = { Icon(Icons.Default.Folder, null, modifier = Modifier.size(12.dp)) }
                         )
 
                         Button(
                             onClick = {
-                                if (chats.isNotEmpty()) {
-                                    onNavigateToConfig(chats.first().id)
+                                val topic = effectiveTopic
+                                if (topic != null) {
+                                    onNavigateToConfig(topic.id)
                                 } else {
-                                    Toast.makeText(context, "Create a topic folder first!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Create a topic first!", Toast.LENGTH_SHORT).show()
                                 }
                             },
                             shape = Shapes.ButtonRefined,
@@ -192,7 +208,7 @@ fun WidgetManagementScreen(
                         ) {
                             Icon(Icons.Default.Settings, null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Configure Shortcut", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Configure", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -200,7 +216,7 @@ fun WidgetManagementScreen(
 
             // SECTION 3: Active Widgets
             Text(
-                text = "Active Home Screen Placements",
+                text = "Home Screen Widget",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -208,7 +224,6 @@ fun WidgetManagementScreen(
                 modifier = Modifier.padding(bottom = Dimens.SpaceMedium)
             )
 
-            // Showing standard active preview list
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -228,20 +243,28 @@ fun WidgetManagementScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            Icons.Default.Done,
+                            if (placedWidgets > 0) Icons.Default.Done else Icons.Default.Widgets,
                             null,
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Widgets Active & Syncing",
+                            if (placedWidgets > 0) {
+                                "$placedWidgets widget${if (placedWidgets == 1) "" else "s"} on your home screen"
+                            } else {
+                                "No widget placed yet"
+                            },
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            "Mock Glance receivers updated successfully",
+                            if (placedWidgets > 0) {
+                                "Settings below apply to it right away."
+                            } else {
+                                "Long-press your home screen, tap Widgets, and add Self Notes."
+                            },
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
@@ -280,7 +303,7 @@ fun WidgetManagementScreen(
                         }
                         
                         var dropdownExpanded by remember { mutableStateOf(false) }
-                        val matchedTopic = chats.find { it.id == defaultTopicId }
+                        val matchedTopic = effectiveTopic
                         Box {
                             OutlinedButton(
                                 onClick = { dropdownExpanded = true },
@@ -297,8 +320,11 @@ fun WidgetManagementScreen(
                                     DropdownMenuItem(
                                         text = { Text(chat.title) },
                                         onClick = {
-                                            defaultTopicId = chat.id
                                             dropdownExpanded = false
+                                            coroutineScope.launch {
+                                                preferencesManager.setWidgetDefaultTopicId(chat.id)
+                                                SelfNotesWidgetProvider.updateAllWidgets(context)
+                                            }
                                         }
                                     )
                                 }
@@ -338,8 +364,11 @@ fun WidgetManagementScreen(
                                     DropdownMenuItem(
                                         text = { Text(mode) },
                                         onClick = {
-                                            widgetThemeMode = mode
                                             themeExpanded = false
+                                            coroutineScope.launch {
+                                                preferencesManager.setWidgetThemeMode(mode)
+                                                SelfNotesWidgetProvider.updateAllWidgets(context)
+                                            }
                                         }
                                     )
                                 }
@@ -364,10 +393,38 @@ fun WidgetManagementScreen(
 
                         Switch(
                             checked = showBadgeCount,
-                            onCheckedChange = { showBadgeCount = it }
+                            onCheckedChange = { enabled ->
+                                coroutineScope.launch {
+                                    preferencesManager.setWidgetShowBadge(enabled)
+                                    SelfNotesWidgetProvider.updateAllWidgets(context)
+                                }
+                            }
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(Dimens.SpaceLarge))
+
+            Button(
+                onClick = {
+                    val sent = SelfNotesWidgetProvider.updateAllWidgets(context)
+                    Toast.makeText(
+                        context,
+                        if (sent) "Widget updated"
+                        else "Settings saved. Add the widget from your home screen to see it.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = Shapes.ButtonRefined,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Icon(Icons.Default.Refresh, null)
+                Spacer(modifier = Modifier.width(Dimens.SpaceSmall))
+                Text("Update Widget", fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -408,7 +465,7 @@ fun WidgetPreviewQuickCap() {
                                 .background(MaterialTheme.colorScheme.primary)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Self Dialogues Quick Capture", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("Self Notes Quick Capture", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                     Icon(Icons.Default.Mic, null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
                 }
@@ -466,7 +523,7 @@ fun WidgetPreviewShortcut(chat: ChatEntity?) {
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = chat?.title ?: "Writing Hub",
+                    text = chat?.title ?: "Topic",
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

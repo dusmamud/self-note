@@ -1,6 +1,11 @@
 package com.example.feature.widgets
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -21,19 +26,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.design.Dimens
 import com.example.core.design.Shapes
 import com.example.data.ChatEntity
-import com.example.data.MessageEntity
 import com.example.ui.screens.chatlist.ChatsViewModel
 import com.example.ui.screens.thread.ThreadViewModel
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,20 +43,16 @@ fun QuickCaptureScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val chats by chatsViewModel.allChats.collectAsState()
 
-    var selectedChat by remember { mutableStateOf<ChatEntity?>(null) }
-    
-    // Choose selected chat
-    LaunchedEffect(chats, initialChatId) {
-        if (chats.isNotEmpty()) {
-            val matched = chats.find { it.id == initialChatId }
-            selectedChat = matched ?: chats.firstOrNull() { it.showInWidget } ?: chats.first()
-        }
-    }
+    // Sirf id yaad rakho: chats list badalne par user ki choice reset nahi hogi.
+    // initialChatId badle tabhi selection naye topic par jayegi.
+    var selectedChatId by remember(initialChatId) { mutableStateOf(initialChatId) }
+    val selectedChat: ChatEntity? = chats.firstOrNull { it.id == selectedChatId }
+        ?: chats.firstOrNull { it.showInWidget }
+        ?: chats.firstOrNull()
 
-    LaunchedEffect(selectedChat) {
+    LaunchedEffect(selectedChat?.id) {
         selectedChat?.id?.let { id ->
             threadViewModel.setChatId(id)
         }
@@ -70,11 +65,35 @@ fun QuickCaptureScreen(
     var text by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    // Scroll to bottom when message arrives or keyboard opens
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.size - 1)
+    // Mic permission: mile tabhi recording shuru hogi.
+    val recordAudioLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            threadViewModel.startRecordingVoice()
+        } else {
+            Toast.makeText(
+                context,
+                "Microphone permission is needed for voice notes.",
+                Toast.LENGTH_SHORT
+            ).show()
         }
+    }
+
+    // Pehli load par scroll mat karo. Naya message aaye aur user neeche ke
+    // paas ho, tabhi neeche scroll karo.
+    var previousMessageCount by remember(selectedChat?.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(messages.size, selectedChat?.id) {
+        val previous = previousMessageCount
+        if (previous != null && messages.size > previous) {
+            val recentCount = minOf(messages.size, 6)
+            val lastVisibleIndex =
+                listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            if (recentCount > 0 && lastVisibleIndex >= recentCount - 2) {
+                listState.animateScrollToItem(recentCount - 1)
+            }
+        }
+        previousMessageCount = messages.size
     }
 
     val resolvedAccent = remember(selectedChat) {
@@ -158,7 +177,7 @@ fun QuickCaptureScreen(
 
                         FilterChip(
                             selected = isSelected,
-                            onClick = { selectedChat = chat },
+                            onClick = { selectedChatId = chat.id },
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(chat.emojiIcon ?: "📝")
@@ -286,7 +305,7 @@ fun QuickCaptureScreen(
                         )
                         Spacer(modifier = Modifier.width(Dimens.SpaceMedium))
                         Text(
-                            text = "Broadcasting Voice: ${recordingDuration}s. Tap STOP to send.",
+                            text = "Recording voice: ${recordingDuration}s. Tap stop to send.",
                             color = MaterialTheme.colorScheme.error,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -349,8 +368,14 @@ fun QuickCaptureScreen(
                             if (text.trim().isNotEmpty()) {
                                 threadViewModel.sendMessage(text.trim(), "RIGHT")
                                 text = ""
-                            } else {
+                            } else if (ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) == PackageManager.PERMISSION_GRANTED
+                            ) {
                                 threadViewModel.startRecordingVoice()
+                            } else {
+                                recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO)
                             }
                         }
                     },

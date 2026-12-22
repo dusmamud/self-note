@@ -1,6 +1,11 @@
 package com.example.data
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,6 +22,9 @@ interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMessage(message: MessageEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertMessages(messages: List<MessageEntity>)
+
     @Update
     suspend fun updateMessage(message: MessageEntity)
 
@@ -32,7 +40,8 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE isPinned = 1 ORDER BY createdAt DESC")
     fun getAllPinnedMessagesFlow(): Flow<List<MessageEntity>>
 
-    @Query("SELECT * FROM messages WHERE text LIKE '%' || :query || '%' OR attachmentFileName LIKE '%' || :query || '%' ORDER BY createdAt DESC")
+    // :query repository me escape hota hai (%, _ aur \ ke aage \), isliye ESCAPE zaroori hai.
+    @Query("SELECT * FROM messages WHERE text LIKE '%' || :query || '%' ESCAPE '\\' OR attachmentFileName LIKE '%' || :query || '%' ESCAPE '\\' ORDER BY createdAt DESC")
     fun searchAllMessagesFlow(query: String): Flow<List<MessageEntity>>
 
     @Query("SELECT * FROM messages WHERE reminderAt IS NOT NULL AND reminderAt > :currentTime ORDER BY reminderAt ASC")

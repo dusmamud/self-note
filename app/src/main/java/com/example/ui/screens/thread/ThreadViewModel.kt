@@ -11,8 +11,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.*
+import android.os.SystemClock
 import com.example.utils.AudioPlayer
 import com.example.utils.AudioRecorder
+import com.example.utils.FileHelper
 import com.example.utils.ReminderManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,9 +38,11 @@ class ThreadViewModel(
     val chatId: StateFlow<String?> = _chatId
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    // Chat row live observe hoti hai: title/private/remindersAllowed
+    // badle to currentChat turant update ho jata hai.
     val currentChat: StateFlow<ChatEntity?> = _chatId.flatMapLatest { id ->
         if (id == null) flowOf<ChatEntity?>(null)
-        else flow { emit(chatRepository.getChatById(id)) }
+        else chatRepository.getChatFlow(id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -79,8 +83,18 @@ class ThreadViewModel(
 
     private var recordingJob: Job? = null
     private var recordFile: File? = null
+    private var recordingStartedAtElapsedMs: Long = 0L
 
     fun setChatId(id: String) {
+        if (_chatId.value == id) return
+        // Chat badli to purani chat ka search/selection/reply saaf karo,
+        // warna state dusri chat me leak hota hai.
+        _searchQuery.value = ""
+        _isSearchActive.value = false
+        _selectedMessageIds.value = emptySet()
+        _isMultiSelectMode.value = false
+        _replyMessage.value = null
+        if (_isRecording.value) cancelRecordingVoice()
         _chatId.value = id
     }
 
@@ -144,12 +158,14 @@ class ThreadViewModel(
                 attachmentFileName = attachmentFileName,
                 attachmentFileSize = attachmentFileSize,
                 audioDurationMs = audioDurationMs,
-                replyToMessageId = _replyMessage.value?.id
+                replyToMessageId = _replyMessage.value
+                    ?.takeIf { it.chatId == activeChatId }?.id
             )
             messageRepository.insertMessage(message)
             _replyMessage.value = null
 
-            currentChat.value?.let { chat ->
+            // Fresh row padho taaki beech me hue topic edit overwrite na hon.
+            chatRepository.getChatById(activeChatId)?.let { chat ->
                 chatRepository.updateChat(chat.copy(updatedAt = System.currentTimeMillis()))
             }
         }
@@ -161,44 +177,69 @@ class ThreadViewModel(
         }
     }
 
-    fun setReminder(message: MessageEntity, timeMs: Long) {
+    /**
+     * True sirf tab jab reminder asal me schedule ho gaya.
+     * remindersAllowed off ho, chat match na kare, ya time past ho to false.
+     * Private chat me notification text generic rehta hai.
+     */
+    fun setReminder(message: MessageEntity, timeMs: Long): Boolean {
+        val chat = currentChat.value
+        if (chat == null || chat.id != message.chatId) return false
+        if (!chat.remindersAllowed) return false
+        if (timeMs <= System.currentTimeMillis()) return false
+
+        val scheduled = reminderManager.scheduleReminder(
+            chatId = message.chatId,
+            chatName = if (chat.isPrivate) "Self Notes Reminder" else chat.title,
+            messageId = message.id,
+            messageText = if (chat.isPrivate) {
+                "You have a note reminder."
+            } else {
+                message.text ?: message.attachmentFileName ?: "Attachment note"
+            },
+            timeMs = timeMs
+        )
+        if (!scheduled) return false
         viewModelScope.launch {
-            messageRepository.updateMessage(message.copy(reminderAt = timeMs))
-            val chatName = currentChat.value?.title ?: "Chat"
-            val textPreview = message.text ?: message.attachmentFileName ?: "Attachment note"
-            reminderManager.scheduleReminder(
-                chatId = message.chatId,
-                chatName = chatName,
-                messageId = message.id,
-                messageText = textPreview,
-                timeMs = timeMs
+            messageRepository.updateMessage(
+                message.copy(reminderAt = timeMs, updatedAt = System.currentTimeMillis())
+            )
+        }
+        return true
+    }
+
+    fun editMessage(message: MessageEntity, newText: String) {
+        val trimmed = newText.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            messageRepository.updateMessage(
+                message.copy(
+                    text = trimmed,
+                    isEdited = true,
+                    updatedAt = System.currentTimeMillis()
+                )
             )
         }
     }
 
     fun deleteMessage(message: MessageEntity) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             messageRepository.deleteMessage(message)
             reminderManager.cancelReminder(message.id)
-            if (message.type == "AUDIO" || message.attachmentPath != null) {
-                val file = File(message.attachmentPath ?: "")
-                if (file.exists()) file.delete()
-            }
+            // Sirf app filesDir ke andar wali file delete hogi.
+            FileHelper.deleteFileInsideAppStorage(context, message.attachmentPath)
         }
     }
 
     fun deleteSelectedMessages() {
         val selectedIds = _selectedMessageIds.value
         if (selectedIds.isEmpty()) return
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val msgsToDelete = messages.value.filter { selectedIds.contains(it.id) }
             messageRepository.deleteMessages(msgsToDelete)
             msgsToDelete.forEach {
                 reminderManager.cancelReminder(it.id)
-                if (it.attachmentPath != null) {
-                    val file = File(it.attachmentPath)
-                    if (file.exists()) file.delete()
-                }
+                FileHelper.deleteFileInsideAppStorage(context, it.attachmentPath)
             }
             clearSelections()
         }
@@ -208,25 +249,28 @@ class ThreadViewModel(
         val selectedIds = _selectedMessageIds.value
         if (selectedIds.isEmpty()) return
         viewModelScope.launch {
-            messages.value.filter { selectedIds.contains(it.id) }.forEach {
-                messageRepository.updateMessage(it.copy(isPinned = !it.isPinned))
-            }
+            messages.value.filter { selectedIds.contains(it.id) && !it.isPinned }
+                .forEach {
+                    messageRepository.updateMessage(
+                        it.copy(isPinned = true, updatedAt = System.currentTimeMillis())
+                    )
+                }
             clearSelections()
         }
     }
 
     fun clearChat() {
         val activeChatId = _chatId.value ?: return
-        viewModelScope.launch {
-            val list = messages.value
+        viewModelScope.launch(Dispatchers.IO) {
+            // messages.value search-filtered ho sakta hai; DB se poori list lo.
+            val list = messageRepository.getMessagesForChatDirect(activeChatId)
             messageRepository.deleteMessages(list)
             list.forEach {
                 reminderManager.cancelReminder(it.id)
-                if (it.attachmentPath != null) {
-                    val file = File(it.attachmentPath)
-                    if (file.exists()) file.delete()
-                }
+                FileHelper.deleteFileInsideAppStorage(context, it.attachmentPath)
             }
+            clearSelections()
+            _replyMessage.value = null
         }
     }
 
@@ -299,33 +343,48 @@ class ThreadViewModel(
     }
 
     fun startRecordingVoice() {
+        if (_isRecording.value) return
         val attachmentsDir = File(context.filesDir, "attachments")
         if (!attachmentsDir.exists()) {
             attachmentsDir.mkdirs()
         }
         val file = File(attachmentsDir, "voice_record_${System.currentTimeMillis()}.m4a")
-        recordFile = file
 
+        // Start fail ho (permission nahi etc.) to isRecording false hi rahega.
+        val started = audioRecorder.startRecording(file)
+        if (!started) {
+            recordFile = null
+            _isRecording.value = false
+            _recordingDurationSeconds.value = 0
+            return
+        }
+        recordFile = file
+        recordingStartedAtElapsedMs = SystemClock.elapsedRealtime()
         _isRecording.value = true
         _recordingDurationSeconds.value = 0
-        audioRecorder.startRecording(file)
 
+        recordingJob?.cancel()
         recordingJob = viewModelScope.launch {
             while (_isRecording.value) {
-                delay(1000)
-                _recordingDurationSeconds.value += 1
+                delay(200)
+                val elapsedMs =
+                    SystemClock.elapsedRealtime() - recordingStartedAtElapsedMs
+                _recordingDurationSeconds.value = (elapsedMs / 1000).toInt()
             }
         }
     }
 
     fun stopRecordingVoiceAndSend(side: String) {
+        if (!_isRecording.value) return
+        val durationMs =
+            (SystemClock.elapsedRealtime() - recordingStartedAtElapsedMs)
+                .coerceAtLeast(1L)
         _isRecording.value = false
         recordingJob?.cancel()
         recordingJob = null
 
         val file = audioRecorder.stopRecording()
-        val durationMs = _recordingDurationSeconds.value * 1000L
-        if (file != null && file.exists() && file.length() > 0 && durationMs > 0) {
+        if (file != null && file.exists() && file.length() > 0) {
             sendMessage(
                 text = null,
                 side = side,
@@ -340,6 +399,7 @@ class ThreadViewModel(
             file?.delete()
         }
         recordFile = null
+        _recordingDurationSeconds.value = 0
     }
 
     fun cancelRecordingVoice() {
@@ -348,11 +408,14 @@ class ThreadViewModel(
         recordingJob = null
         audioRecorder.cancelRecording()
         recordFile = null
+        _recordingDurationSeconds.value = 0
     }
 
     override fun onCleared() {
-        super.onCleared()
+        // Recorder leak na ho: chalti recording cancel + file delete.
+        audioRecorder.cancelRecording()
         audioPlayer.stop()
+        super.onCleared()
     }
 }
 

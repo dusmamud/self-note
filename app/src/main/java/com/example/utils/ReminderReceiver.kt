@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
 
 class ReminderReceiver : BroadcastReceiver() {
@@ -19,6 +20,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val chatName = intent.getStringExtra("chatName") ?: "Self Notes Reminder"
         val messageText = intent.getStringExtra("messageText") ?: "Note reminder alert."
 
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "self_notes_reminders"
 
@@ -50,6 +52,8 @@ class ReminderReceiver : BroadcastReceiver() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(chatName)
             .setContentText(messageText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(messageText))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)

@@ -23,6 +23,8 @@ import com.example.core.design.Dimens
 import com.example.core.design.Shapes
 import com.example.data.ChatEntity
 import com.example.ui.screens.chatlist.ChatsViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,17 +34,27 @@ fun WidgetTopicConfigScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val chats by chatsViewModel.allChats.collectAsState()
+    val preferencesManager = chatsViewModel.preferencesManager
 
-    var selectedChat by remember { mutableStateOf<ChatEntity?>(null) }
+    // Sirf id yaad rakho; chats list badalne par selection reset nahi hoga.
+    var selectedChatId by remember(initialChatId) { mutableStateOf(initialChatId) }
+    val selectedChat: ChatEntity? = chats.firstOrNull { it.id == selectedChatId }
+        ?: chats.firstOrNull { it.showInWidget }
+        ?: chats.firstOrNull()
+
     var notesCountToView by remember { mutableStateOf(3) }
     var isCompactStyle by remember { mutableStateOf(false) }
     var enableQuickAdd by remember { mutableStateOf(true) }
+    var settingsLoaded by remember { mutableStateOf(false) }
 
-    LaunchedEffect(chats, initialChatId) {
-        if (chats.isNotEmpty()) {
-            selectedChat = chats.find { it.id == initialChatId } ?: chats.first()
-        }
+    // Saved widget settings ek baar load karo.
+    LaunchedEffect(Unit) {
+        notesCountToView = preferencesManager.widgetNotesCountFlow.first()
+        isCompactStyle = preferencesManager.widgetCompactFlow.first()
+        enableQuickAdd = preferencesManager.widgetQuickAddFlow.first()
+        settingsLoaded = true
     }
 
     val resolvedAccentColor = remember(selectedChat) {
@@ -103,14 +115,18 @@ fun WidgetTopicConfigScreen(
             }
         }
     ) { paddingValues ->
-        if (selectedChat == null) {
+        val chat = selectedChat
+        if (chat == null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Error loading configurations", color = MaterialTheme.colorScheme.error)
+                Text(
+                    "Create a topic first, then configure the widget.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             return@Scaffold
         }
@@ -124,7 +140,7 @@ fun WidgetTopicConfigScreen(
                 .padding(Dimens.SpaceLarge)
         ) {
             Text(
-                text = "Live Mockup Preview",
+                text = "Preview",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -132,7 +148,7 @@ fun WidgetTopicConfigScreen(
                 modifier = Modifier.padding(bottom = Dimens.SpaceMedium)
             )
 
-            // Dynamic Live Mockup Card with soft vertical gradient background
+            // Preview card
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -153,7 +169,7 @@ fun WidgetTopicConfigScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                // Widget card mock
+                // Preview of the home-screen widget
                 Card(
                     modifier = Modifier
                         .width(310.dp)
@@ -176,11 +192,11 @@ fun WidgetTopicConfigScreen(
                                         .background(resolvedAccentColor.copy(alpha = 0.15f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(selectedChat!!.emojiIcon ?: "📝", fontSize = 14.sp)
+                                    Text(chat.emojiIcon ?: "📝", fontSize = 14.sp)
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = selectedChat!!.title,
+                                    text = chat.title,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -199,28 +215,34 @@ fun WidgetTopicConfigScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Sample Preview Logs
+                        // Preview text — asal widget par topic ke latest notes aayenge.
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            repeat(if (isCompactStyle) 1 else 2) { index ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = if (index == 0) "Drafted reflection note layout text highlight" else "Dialogue tracking updates with timestamp logs",
-                                        fontSize = 9.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = if (chat.isPrivate) {
+                                        "Private topic — note text stays hidden on the widget"
+                                    } else {
+                                        "Your latest notes will appear here"
+                                    },
+                                    fontSize = 9.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
                             }
-                            
+
                             Text(
-                                text = "Viewing last $notesCountToView logs",
+                                text = if (isCompactStyle) {
+                                    "Compact: only the latest note"
+                                } else {
+                                    "Showing up to last $notesCountToView notes"
+                                },
                                 fontSize = 8.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                 modifier = Modifier.padding(top = 4.dp)
@@ -268,19 +290,24 @@ fun WidgetTopicConfigScreen(
                                 onClick = { dropdownExpanded = true },
                                 shape = Shapes.ButtonRefined
                             ) {
-                                Text(selectedChat!!.title, fontSize = 12.sp)
+                                Text(chat.title, fontSize = 12.sp)
                                 Icon(Icons.Rounded.ArrowDropDown, null)
                             }
                             DropdownMenu(
                                 expanded = dropdownExpanded,
                                 onDismissRequest = { dropdownExpanded = false }
                             ) {
-                                chats.forEach { chat ->
+                                chats.forEach { option ->
                                     DropdownMenuItem(
-                                        text = { Text(chat.title) },
+                                        text = { Text(option.title) },
                                         onClick = {
-                                            selectedChat = chat
+                                            selectedChatId = option.id
                                             dropdownExpanded = false
+                                            // Chuna hua topic hi widget ka default banta hai.
+                                            coroutineScope.launch {
+                                                preferencesManager.setWidgetDefaultTopicId(option.id)
+                                                SelfNotesWidgetProvider.updateAllWidgets(context)
+                                            }
                                         }
                                     )
                                 }
@@ -362,12 +389,24 @@ fun WidgetTopicConfigScreen(
 
             Spacer(modifier = Modifier.height(36.dp))
 
-            // Process configure completion button
             Button(
                 onClick = {
-                    Toast.makeText(context, "Configurations applied to widget!", Toast.LENGTH_SHORT).show()
-                    onNavigateBack()
+                    coroutineScope.launch {
+                        preferencesManager.setWidgetDefaultTopicId(chat.id)
+                        preferencesManager.setWidgetNotesCount(notesCountToView)
+                        preferencesManager.setWidgetCompact(isCompactStyle)
+                        preferencesManager.setWidgetQuickAdd(enableQuickAdd)
+                        val sent = SelfNotesWidgetProvider.updateAllWidgets(context)
+                        Toast.makeText(
+                            context,
+                            if (sent) "Widget updated"
+                            else "Settings saved. Add the widget from your home screen to see it.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        onNavigateBack()
+                    }
                 },
+                enabled = settingsLoaded,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -376,7 +415,7 @@ fun WidgetTopicConfigScreen(
             ) {
                 Icon(Icons.Rounded.Done, null)
                 Spacer(modifier = Modifier.width(Dimens.SpaceSmall))
-                Text("Apply to Home Screen", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Apply", fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
